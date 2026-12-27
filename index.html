@@ -13,6 +13,13 @@ nav{position:fixed;bottom:0;inset-inline:0;display:flex;overflow-x:auto;backgrou
 nav button{font-size:12px;line-height:1.4;min-width:58px}nav span{display:block;font-size:19px}.pt{float:left;background:var(--g);color:#14284B;border-radius:12px;padding:2px 12px;font-weight:700;font-size:18px}.c{box-shadow:inset -4px 0 var(--g)}
 @media print{header,nav,button{display:none}}
 </style></head><body><header><b style="display:flex;align-items:center;gap:8px"><img src="icon.png" alt="" width="40" height="40" style="border-radius:10px">حلقة النور</b><span><button id="dk">🌓</button> <button id="out">خروج</button></span></header><main id="m"></main><nav id="nv"></nav>
+<script>
+function arErr(x){const c=String(x&&(x.code||x.message)||x);
+const L=[['invalid-credential|wrong-password|user-not-found','اسم المستخدم أو الرمز غلط.'],['email-already-in-use','اسم المستخدم مستعمل، اختار غيره.'],['weak-password','الرمز قصير، لازم 6 خانات على الأقل.'],['invalid-email','اسم المستخدم لازم يكون بالإنجليزي وبدون فراغات.'],['too-many-requests','محاولات كثيرة، استنى شوي وجرّب.'],['network|unavailable|offline|dynamically imported','في مشكلة بالإنترنت، تأكد من الاتصال وحدّث الصفحة.'],['permission-denied|insufficient permissions','ما عندك صلاحية. إذا إنت المسؤول تأكد من نشر Rules ومن حسابك بـ users.'],['api-key','إعدادات Firebase بالملف غلط.'],['resource-exhausted|quota','خلص الحد المجاني لليوم، جرّب بكرا.']];
+const f=L.find(e=>new RegExp(e[0],'i').test(c));return (f?f[1]:'صار خطأ غير متوقع، صوّر الرسالة وابعتها.')+'\n(رمز الخطأ: '+c+')'}
+addEventListener('error',e=>alert(arErr(e.error||e.message)));
+addEventListener('unhandledrejection',e=>alert(arErr(e.reason)));
+</script>
 <script type="module">
 const V='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
 const {initializeApp}=await import(V+'app.js'),A=await import(V+'auth.js'),F=await import(V+'firestore.js');
@@ -38,7 +45,7 @@ const rankOk=()=>me.role==='admin'||st().ranking==='all'||(st().ranking==='staff
 async function get(c,filter){const q=filter?F.query(F.collection(db,c),F.where('uid','==',me.id)):F.collection(db,c);return (await F.getDocs(q)).docs.map(d=>({id:d.id,...d.data()}))}
 async function load(){
   S.users=await get('users');me=S.users.find(u=>u.id===auth.currentUser.uid);
-  if(!me||me.archived)return A.signOut(auth);
+  if(!me||me.archived){alert(me?'هذا الحساب مؤرشف.':'الحساب غير مربوط ببيانات، راجع المسؤول.');return A.signOut(auth)}
   S.set=(await F.getDoc(F.doc(db,'settings','app'))).data();
   S.records=await get('records',!(is('media')||is('att')||st().ranking==='all'));
   S.finance=await get('finance',!is('finance'));
@@ -49,7 +56,7 @@ async function load(){
 }
 const opts=()=>students().map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('');
 const form=(id,html,btn)=>`<form class="c" data-f="${id}">${html}<button class="p">${btn}</button></form>`;
-const inp=(n,p,t='text',v='')=>`<input name="${n}" type="${t}" placeholder="${p}" value="${esc(v)}" ${t==='text'||t==='number'?'required':''}>`;
+const inp=(n,p,t='text',v='')=>`<input name="${n}" type="${t}" placeholder="${p}" value="${esc(v)}" ${t==='text'||t==='number'||t==='date'?'required':''}>`;
 const del=(c,id)=>`<button data-del="${c}/${id}">حذف</button>`;
 
 function money(id){
@@ -58,7 +65,7 @@ function money(id){
 }
 function card(u){
   const r=S.records.filter(x=>x.uid===u.id).sort((a,b)=>b.date.localeCompare(a.date));
-  const row=x=>`<div>${esc(x.date)} | ${esc(x.label)} (${x.points})</div>`;
+  const row=x=>`<div>${esc(x.date)} | ${esc(x.label)} (${x.points}) ${is('media')?del('records',x.id):''}</div>`;
   return `<div class="c"><span class="pt">${pts(u.id)} ⭐</span><b>${esc(u.name)}</b><br>${badge(u)}${(full?r:r.slice(0,10)).map(row).join('')}${!full&&r.length>10?`<details><summary>عرض الكل (${r.length})</summary>${r.slice(10).map(row).join('')}</details>`:''}</div>`;
 }
 function summary(){
@@ -68,7 +75,7 @@ function summary(){
   const away=L.map(u=>[u,A.filter(r=>r.uid===u.id&&r.status==='absent'&&r.date.startsWith(mo)).length]).filter(x=>x[1]>1);
   const owe=L.map(u=>[u,S.finance.filter(f=>f.uid===u.id).reduce((a,f)=>a+(f.type==='pay'?-f.amount:f.amount),0)]).filter(x=>x[1]>0);
   const list=(l,t)=>l.map(x=>`<div>${esc(x[0].name)}: ${x[1]} ${t}</div>`).join('')||'<div>لا يوجد</div>';
-  const al=A.filter(r=>r.status==='absent'&&r.prev>0&&!r.seen).map(r=>`<div class="c">⚠️ ${name(r.uid)} رجع وسامه للأخضر بسبب غياب ${esc(r.date)}<br><button data-undo="${r.id}">تراجع</button><button data-seen="${r.id}">تمام</button></div>`).join('');
+  const al=A.filter(r=>r.prev>0&&!r.seen).map(r=>`<div class="c">⚠️ ${name(r.uid)} رجع وسامه للأخضر بسبب غياب ${esc(r.date)}<br><button data-undo="${r.id}">تراجع</button><button data-seen="${r.id}">تمام</button></div>`).join('');
   return al+`<h3>ملخّص</h3><div class="c">عدد الطلاب: ${L.length}<br>${last?`آخر حضور (${esc(last)}): حاضر ${n('present')}، متأخر ${n('late')}، غائب ${n('absent')}، بعذر ${n('excused')}`:'لسا ما انسجل حضور'}</div>
   <div class="c"><b>غاب مرتين أو أكتر هالشهر</b>${list(away,'غياب')}</div><div class="c"><b>عليهم مبالغ</b>${list(owe,'باقي')}</div>`;
 }
@@ -103,7 +110,7 @@ const acts={
   async points(d){await rec(d.uid,{label:d.label,points:+d.points,kind:'task'})},
   async recite(d){await rec(d.uid,{label:'تسميع '+d.surah,points:+st().recite,kind:'recite'},`${d.uid}_${d.surah.trim().replaceAll('/','-')}`);await F.updateDoc(F.doc(db,'users',d.uid),{surahs:F.arrayUnion(d.surah.trim())})},
   async att(d){for(const [k,v] of Object.entries(d)){if(!k.startsWith('u_')||!v)continue;const id=k.slice(2),old=S.records.find(r=>r.id===`${d.date}_${d.type}_${id}`),was=old?.status==='absent',u=S.users.find(x=>x.id===id);
-    await F.setDoc(F.doc(db,'records',`${d.date}_${d.type}_${id}`),{...(v==='absent'?{prev:was?old.prev||0:u.commit||0,seen:was&&!!old.seen}:{}),uid:id,date:d.date,kind:'att',status:v,label:TY[d.type]+' - '+{present:'حاضر',late:'متأخر',absent:'غائب',excused:'بعذر'}[v],points:v==='present'?+st()[d.type]:v==='late'?+st()[d.type]+ +st().late:v==='absent'?+st().absent:0});
+    await F.setDoc(F.doc(db,'records',`${d.date}_${d.type}_${id}`),{...(v==='absent'?{prev:was?old.prev||0:u.commit||old?.prev||0,seen:was&&!!old.seen}:old?.prev?{prev:old.prev,seen:!!old.seen}:{}),uid:id,date:d.date,kind:'att',status:v,label:TY[d.type]+' - '+{present:'حاضر',late:'متأخر',absent:'غائب',excused:'بعذر'}[v],points:v==='present'?+st()[d.type]:v==='late'?+st()[d.type]+ +st().late:v==='absent'?+st().absent:0});
     if(v==='absent'&&!was)await F.updateDoc(F.doc(db,'users',id),{commit:0})}},
   async money(d){await F.addDoc(F.collection(db,'finance'),{...d,amount:+d.amount})},
   async new(d){const s=initializeApp(cfg,'n'+Date.now()),a=A.getAuth(s);const c=await A.createUserWithEmailAndPassword(a,mail(d.user),d.pass);await A.signOut(a);await F.setDoc(F.doc(db,'users',c.user.uid),{name:d.name,role:'student',commit:0,surahs:[]});await F.setDoc(F.doc(db,'private',c.user.uid),{uid:c.user.uid,user:d.user.trim().toLowerCase(),pass:d.pass})},
@@ -113,9 +120,10 @@ const acts={
 const rec=(uid,r,id)=>F.setDoc(id?F.doc(db,'records',id):F.doc(F.collection(db,'records')),{uid,date:today(),...r});
 // Firestore لا يقبل مصفوفة داخل مصفوفة، لذلك تُخزّن المستويات ككائن
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.f,d=Object.fromEntries(new FormData(f));
+  const sb=f.querySelector('button.p');sb.disabled=true;
   try{if(k==='login')return void await A.signInWithEmailAndPassword(auth,mail(d.user),d.pass);
     await acts[k](d);if(k!=='login')await log({notice:'نشر تبليغ',task:'إضافة مهمة',points:'منح نقاط',recite:'اعتماد تسميع',att:'تسجيل حضور '+d.date,money:'تسجيل مالي',new:'إضافة طالب '+d.name,edit:'تعديل طالب',set:'تعديل الإعدادات'}[k]);await load();alert('تم الحفظ')}
-  catch(x){alert('ما زبطت العملية: '+x.message)}});
+  catch(x){alert('ما زبطت العملية: '+arErr(x))}finally{sb.disabled=false}});
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.tab){tab=d.tab;draw()}
   if(b.id==='dk'){const r=document.documentElement;r.toggleAttribute('data-d');localStorage.setItem('d',r.hasAttribute('data-d')?1:0)}
@@ -128,5 +136,5 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   if(d.report){full=true;const u=S.users.find(x=>x.id===d.report),all=S.records;S.records=all.filter(r=>r.date.startsWith(today().slice(0,7)));$('m').innerHTML=`<h3>تقرير شهر ${today().slice(0,7)}</h3>`+card(u);S.records=all;full=false;print()}
 });
 if(localStorage.getItem('d')==1||(localStorage.getItem('d')===null&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-d','');
-A.onAuthStateChanged(auth,u=>{if(u){tab='home';load().catch(x=>$('m').textContent=x.message)}else{$('nv').innerHTML='';$('m').innerHTML='<img src="icon.png" alt="حلقة النور - في طريق الله سرنا" style="display:block;width:220px;max-width:70%;margin:16px auto;border-radius:20px"><h3>تسجيل الدخول</h3>'+form('login',inp('user','اسم المستخدم')+inp('pass','الرمز','password'),'دخول')}});
+A.onAuthStateChanged(auth,u=>{if(u){tab='home';load().catch(x=>$('m').textContent=arErr(x))}else{$('nv').innerHTML='';$('m').innerHTML='<img src="icon.png" alt="حلقة النور - في طريق الله سرنا" style="display:block;width:220px;max-width:70%;margin:16px auto;border-radius:20px"><h3>تسجيل الدخول</h3>'+form('login',inp('user','اسم المستخدم')+inp('pass','الرمز','password'),'دخول')}});
 </script></body></html>
