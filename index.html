@@ -1,16 +1,34 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>حلقة النور</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><meta name="theme-color" content="#14284B">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap">
 <style>
-:root{--n:#14284B;--g:#D9A441;--bg:#FAF7F0;--c:#fff;--t:#14284B;--l:#e8e1cf}
-[data-d]{--bg:#0d172b;--c:#16233f;--t:#eef1f8;--l:#2a3a5c}
-*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--t);font:15px/1.7 system-ui,sans-serif}
-header{background:var(--n);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;border-bottom:3px solid var(--g)}
-main{max-width:560px;margin:auto;padding:12px 12px 90px}h3{margin:16px 0 8px}
-.c{background:var(--c);border:1px solid var(--l);border-radius:14px;padding:12px;margin-bottom:8px}
-input,select,button{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--l);background:var(--c);color:var(--t)}
-input,select{width:100%;margin-bottom:6px}button{cursor:pointer;margin:2px}.p{background:var(--g);color:#14284B;border:0;font-weight:700}
-nav{position:fixed;bottom:0;inset-inline:0;display:flex;overflow-x:auto;background:var(--n);padding:6px}nav button{flex:1;background:none;border:0;color:#fff;white-space:nowrap}nav .on{color:var(--g);font-weight:700}
-.b{display:inline-block;border-radius:99px;padding:0 10px;border:1px solid var(--g);margin:2px}
-nav button{font-size:12px;line-height:1.4;min-width:58px}nav span{display:block;font-size:19px}.pt{float:left;background:var(--g);color:#14284B;border-radius:12px;padding:2px 12px;font-weight:700;font-size:18px}.c{box-shadow:inset -4px 0 var(--g)}
+:root{--n:#0f2a4a;--g:#c99a3b;--bg:#f7f3ea;--c:#fff;--t:#132741;--l:#e9e0cc;--m:#6d7686;--f:#fbf9f4}
+[data-d]{--bg:#0b1424;--c:#132039;--t:#edf0f7;--l:#263756;--m:#9aa6bd;--f:#0f1a30}
+*{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg);color:var(--t);font:15px/1.8 Tajawal,system-ui,sans-serif}
+header{position:sticky;top:0;z-index:2;background:var(--n);color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;border-radius:0 0 22px 22px;border-bottom:3px solid var(--g);font-size:19px}
+header button{background:#ffffff17;border:0;color:#fff;font-size:13px}
+main{max-width:600px;margin:auto;padding:14px 14px 100px}
+h3{margin:22px 4px 10px;font-size:17px;font-weight:800;display:flex;align-items:center;gap:10px}h3:after{content:"";flex:1;height:1px;background:var(--g);opacity:.4}
+.c{background:var(--c);border:1px solid var(--l);border-radius:16px;padding:14px;margin-bottom:10px}
+input,select,button{font:inherit;padding:9px 12px;border-radius:12px;border:1px solid var(--l);background:var(--f);color:var(--t)}
+input,select{width:100%;margin-bottom:8px}input[type=checkbox]{width:auto;accent-color:var(--g)}input[type=color]{height:42px;padding:4px}
+:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+button{cursor:pointer;margin:2px}button:disabled{opacity:.5}.p{background:var(--n);color:#fff;border:1px solid var(--g);width:100%;margin:6px 0 0;font-weight:700}
+button[data-del],button[data-wipe]{color:#c0392b;font-size:13px;padding:3px 10px}
+summary{cursor:pointer;font-weight:700}details[open]>summary{margin-bottom:10px;color:var(--g)}details .c{border:0;padding:0}
+nav:not(:empty){position:fixed;bottom:0;inset-inline:0;z-index:2;display:flex;overflow-x:auto;background:var(--c);border-top:1px solid var(--l);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;min-width:62px;background:none;border:0;color:var(--m);white-space:nowrap;font-size:12px;line-height:1.5;padding:4px}
+nav svg{display:block;margin:auto;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav .on{color:var(--t);font-weight:800;background:#c99a3b26}
+.b{display:inline-block;border-radius:99px;padding:0 10px;border:1px solid var(--g);margin:6px 0 4px 4px;font-size:13px}
+.pt{float:left;background:var(--g);color:#14284b;border-radius:12px;padding:2px 12px;font-weight:800;font-size:18px}
+.st{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}.st div{background:var(--c);border:1px solid var(--l);border-radius:14px;text-align:center;font-size:12px;color:var(--m);padding:8px 2px}.st b{display:block;font-size:22px;color:var(--t)}
+.login{max-width:360px;margin:auto}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}
+.hero{display:flex;gap:14px;align-items:center;color:#fff;background:linear-gradient(135deg,#0f2a4a,#1d477a);border:1px solid var(--g);border-radius:22px;padding:16px;margin-bottom:8px}.hero img{width:74px;height:74px;border-radius:18px}.hero b{display:block;font-size:21px}.hero small{color:#f0d597;display:block}
+.info{background:var(--f);border-radius:12px;padding:10px;margin-bottom:10px}
+body.lg{min-height:100vh;background:#0f2a4a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' fill='none' stroke='%23c99a3b' stroke-opacity='.18'%3E%3Cpath d='M15 15h30v30H15zM30 9l21 21-21 21L9 30z'/%3E%3C/svg%3E")}
+.lg header{display:none}.lg main{max-width:390px;padding-top:6vh;animation:up .6s}@media(prefers-reduced-motion:reduce){.lg main{animation:none}}
+.lg img{box-shadow:0 0 0 3px #c99a3b,0 12px 40px #0008}.login{background:var(--c);border-radius:26px;padding:6px 18px 18px;border-top:4px solid var(--g);text-align:center}.login .c{border:0;padding:0}.login h3:before{content:"";flex:1;height:1px;background:var(--g);opacity:.4}
 @media print{header,nav,button{display:none}}
 </style></head><body><header><b style="display:flex;align-items:center;gap:8px"><img src="icon.png" alt="" width="40" height="40" style="border-radius:10px">حلقة النور</b><span><button id="dk">🌓</button> <button id="out">خروج</button></span></header><main id="m"></main><nav id="nv"></nav>
 <script>
@@ -76,13 +94,13 @@ function summary(){
   const owe=L.map(u=>[u,S.finance.filter(f=>f.uid===u.id).reduce((a,f)=>a+(f.type==='pay'?-f.amount:f.amount),0)]).filter(x=>x[1]>0);
   const list=(l,t)=>l.map(x=>`<div>${esc(x[0].name)}: ${x[1]} ${t}</div>`).join('')||'<div>لا يوجد</div>';
   const al=A.filter(r=>r.prev>0&&!r.seen).map(r=>`<div class="c">⚠️ ${name(r.uid)} رجع وسامه للأخضر بسبب غياب ${esc(r.date)}<br><button data-undo="${r.id}">تراجع</button><button data-seen="${r.id}">تمام</button></div>`).join('');
-  return al+`<h3>ملخّص</h3><div class="c">عدد الطلاب: ${L.length}<br>${last?`آخر حضور (${esc(last)}): حاضر ${n('present')}، متأخر ${n('late')}، غائب ${n('absent')}، بعذر ${n('excused')}`:'لسا ما انسجل حضور'}</div>
+  return al+`<h3>ملخّص</h3><div class="c">عدد الطلاب: <b>${L.length}</b><br>${last?'آخر حضور: '+esc(last):'لسا ما انسجل حضور'}</div>
+  <div class="st">${[['present','حاضر'],['late','متأخر'],['absent','غائب'],['excused','بعذر']].map(x=>`<div><b>${n(x[0])}</b>${x[1]}</div>`).join('')}</div>
   <div class="c"><b>غاب مرتين أو أكتر هالشهر</b>${list(away,'غياب')}</div><div class="c"><b>عليهم مبالغ</b>${list(owe,'باقي')}</div>`;
 }
 const views={
-info(){return '<h3>بيانات الطلاب</h3>'+students().map(u=>{const p=S.priv.find(x=>x.id===u.id)||{};return `<div class="c"><b>${esc(u.name)}</b><br>اسم المستخدم: <bdi>${esc(p.user||'غير محفوظ')}</bdi><br>الرمز: <bdi>${esc(p.pass||'غير محفوظ')}</bdi><br>الهاتف: <bdi>${esc(p.phone||'—')}</bdi><br>ملاحظات: ${esc(p.notes||'—')}<br>النقاط: ${pts(u.id)}<br>${badge(u)}</div>`}).join('')},
 home(){const mo=today().slice(0,7),top=students().map(u=>[u,pts(u.id,mo)]).sort((a,b)=>b[1]-a[1])[0];
-  return (me.role==='admin'?summary():'')+(rankOk()&&top&&top[1]>0?`<div class="c">🏆 طالب الشهر (حتى الآن): <b>${esc(top[0].name)}</b></div>`:'')
+  return `<div class="hero"><img src="icon.png" alt=""><div><small>السلام عليكم</small><b>${esc(me.name||'')}</b><small>في طريق الله سرنا</small></div></div>`+(me.role==='admin'?summary():'')+(rankOk()&&top&&top[1]>0?`<div class="c">🏆 طالب الشهر (حتى الآن): <b>${esc(top[0].name)}</b></div>`:'')
   +(me.role==='admin'?'':card(me))+'<h3>التبليغات</h3>'+S.notices.sort((a,b)=>b.at-a.at).map(n=>`<div class="c">${esc(n.text)} ${is('media')?del('notices',n.id):''}</div>`).join('')
   +(is('media')?form('notice',inp('text','تبليغ أو موعد جديد'),'نشر'):'')},
 att(){return form('att',inp('date','','date',sel.date)+`<select name="type">${Object.entries(TY).map(([k,v])=>`<option value="${k}" ${sel.type===k?'selected':''}>${v}</option>`).join('')}</select><button type="button" id="allp">الكل حاضر</button>`+students().map(u=>`<label>${esc(u.name)}<select name="u_${u.id}"><option value="">—</option><option value="present">حاضر</option><option value="late">متأخر</option><option value="absent">غياب بدون عذر</option><option value="excused">غياب بعذر</option></select></label>`).join(''),'حفظ الحضور')},
@@ -94,14 +112,14 @@ tasks(){const mine=S.tasks.filter(t=>is('media')||t.uid==='all'||t.uid===me.id);
 rank(){return students().sort((a,b)=>pts(b.id)-pts(a.id)).map((u,i)=>{const r=S.records.filter(x=>x.uid===u.id);return `<div class="c">${i+1}. <b>${esc(u.name)}</b> — ${pts(u.id)} نقطة<br>حضور ${r.filter(x=>x.status==='present'||x.status==='late').length} | غياب ${r.filter(x=>x.status==='absent').length} | مهام ${r.filter(x=>x.kind==='task').length} | سور ${(u.surahs||[]).length}</div>`}).join('')},
 money(){return (is('finance')?form('money',`<select name="uid">${opts()}</select><select name="type"><option value="pay">دفعة</option><option value="due">مستحق</option><option value="extra">مبلغ إضافي لعدم الالتزام</option></select>`+inp('amount','المبلغ','number')+inp('note','ملاحظة أو سبب','search')+inp('date','','date',today()),'تسجيل')+students().map(u=>money(u.id)).join(''):money(me.id))},
 admin(){const s=st();return '<h3>طالب جديد</h3>'+form('new',inp('name','الاسم')+inp('user','اسم المستخدم (إنجليزي)')+inp('pass','الرمز (6 خانات على الأقل)'),'إضافة')
-  +'<h3>الطلاب</h3>'+students().map(u=>{const p=S.priv.find(x=>x.id===u.id)||{};return form('edit',`<input type="hidden" name="id" value="${u.id}"><b>${esc(u.name)}</b><br>`+inp('name','الاسم','text',u.name)+['media','att','finance','approve'].map((k,i)=>`<label><input type="checkbox" style="width:auto" name="${k}" ${u[k]?'checked':''}> ${['إعلامي','مسؤول غياب','مالية','يعتمد التسميع'][i]}</label> `).join('')+`<select name="commit">${s.levels.map((l,j)=>`<option value="${j}" ${j===(u.commit||0)?'selected':''}>${esc(l[0])}</option>`).join('')}</select>`+inp('phone','هاتف','search',p.phone)+inp('notes','ملاحظات خاصة','search',p.notes),'حفظ')+`<button data-report="${u.id}">التقرير الشهري</button><button data-arch="${u.id}">أرشفة</button><button data-wipe="${u.id}">حذف نهائي</button>`}).join('')
+  +'<h3>الطلاب</h3>'+students().map(u=>{const p=S.priv.find(x=>x.id===u.id)||{};return `<details class="c"><summary>${esc(u.name)} <span class="pt">${pts(u.id)} ⭐</span></summary><div class="info">اسم المستخدم: <bdi>${esc(p.user||'غير محفوظ')}</bdi><br>الرمز: <bdi>${esc(p.pass||'غير محفوظ')}</bdi><br>${badge(u)}</div>`+form('edit',`<input type="hidden" name="id" value="${u.id}">`+inp('name','الاسم','text',u.name)+['media','att','finance','approve'].map((k,i)=>`<label><input type="checkbox" style="width:auto" name="${k}" ${u[k]?'checked':''}> ${['إعلامي','مسؤول غياب','مالية','يعتمد التسميع'][i]}</label> `).join('')+`<select name="commit">${s.levels.map((l,j)=>`<option value="${j}" ${j===(u.commit||0)?'selected':''}>${esc(l[0])}</option>`).join('')}</select>`+inp('phone','هاتف','search',p.phone)+inp('notes','ملاحظات خاصة','search',p.notes),'حفظ')+`<button data-report="${u.id}">التقرير الشهري</button><button data-arch="${u.id}">أرشفة</button><button data-wipe="${u.id}">حذف نهائي</button></details>`}).join('')
   +'<h3>المؤرشفون</h3>'+(S.users.filter(u=>u.archived).map(u=>`<div class="c">${esc(u.name)} <button data-back="${u.id}">استرجاع</button><button data-wipe="${u.id}">حذف نهائي</button></div>`).join('')||'<div class="c">لا يوجد طلاب مؤرشفين</div>')
-  +'<h3>الإعدادات</h3>'+form('set',`<select name="ranking">${[['all','الترتيب للكل'],['staff','الترتيب للإعلامي'],['hidden','الترتيب محجوب']].map(([k,v])=>`<option value="${k}" ${s.ranking===k?'selected':''}>${v}</option>`).join('')}</select>`+['halqa','public','activity','late','absent','task','recite'].map((k,i)=>`<label>${['درس الحلقة','الدرس العام','النشاط','التأخر','الغياب','المهمة','التسميع'][i]}${inp(k,'','number',s[k])}</label>`).join('')+s.levels.map((l,i)=>inp('ln'+i,'اسم الوسام','text',l[0])+inp('lc'+i,'','color',l[1])).join(''),'حفظ الإعدادات')
-  +'<h3>سجل التعديلات</h3>'+S.log.sort((a,b)=>b.at-a.at).slice(0,100).map(l=>`<div>${new Date(l.at).toLocaleString('ar-JO')} | ${esc(l.by)}: ${esc(l.t)}</div>`).join('')}
+  +'<h3>المزيد</h3><details class="c"><summary>الإعدادات</summary>'+form('set',`<select name="ranking">${[['all','الترتيب للكل'],['staff','الترتيب للإعلامي'],['hidden','الترتيب محجوب']].map(([k,v])=>`<option value="${k}" ${s.ranking===k?'selected':''}>${v}</option>`).join('')}</select>`+['halqa','public','activity','late','absent','task','recite'].map((k,i)=>`<label>${['درس الحلقة','الدرس العام','النشاط','التأخر','الغياب','المهمة','التسميع'][i]}${inp(k,'','number',s[k])}</label>`).join('')+s.levels.map((l,i)=>inp('ln'+i,'اسم الوسام','text',l[0])+inp('lc'+i,'','color',l[1])).join(''),'حفظ الإعدادات')
+  +'</details><details class="c"><summary>سجل التعديلات</summary>'+S.log.sort((a,b)=>b.at-a.at).slice(0,100).map(l=>`<div>${new Date(l.at).toLocaleString('ar-JO')} | ${esc(l.by)}: ${esc(l.t)}</div>`).join('')+'</details>'}
 };
 function draw(){
-  const tabs=[['home','الرئيسية',1],['tasks','المهام',1],['att','الحضور',is('att')||me.media],['rank','الترتيب',rankOk()],['money','المالية',1],['info','بيانات الطلاب',me.role==='admin'],['admin','الإدارة',me.role==='admin']].filter(t=>t[2]);
-  $('nv').innerHTML=tabs.map(t=>`<button data-tab="${t[0]}" class="${tab===t[0]?'on':''}"><span>${{home:'🏠',tasks:'📖',att:'✅',rank:'🏆',money:'💰',info:'👥',admin:'⚙️'}[t[0]]}</span>${t[1]}</button>`).join('');
+  const tabs=[['home','الرئيسية',1],['tasks','المهام',1],['att','الحضور',is('att')||me.media],['rank','الترتيب',rankOk()],['money','المالية',1],['admin','الطلاب',me.role==='admin']].filter(t=>t[2]);
+  $('nv').innerHTML=tabs.map(t=>`<button data-tab="${t[0]}" class="${tab===t[0]?'on':''}"><svg viewBox="0 0 24 24"><path d="${{home:'M3 11l9-8 9 8M5 10v10h14V10',tasks:'M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zm0 0v14',att:'M4 4h16v16H4zM8 12l3 3 5-6',rank:'M5 20v-7M12 20V4M19 20v-11',money:'M3 7h18v12H3zM3 11h18M7 15h3',info:'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-8 14-8 14 0M17 4a4 4 0 010 7M18 14c3 1 4 3 4 7',admin:'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4'}[t[0]]}"/></svg>${t[1]}</button>`).join('');
   $('m').innerHTML=views[tab]();if(tab==='att')fill();
 }
 const acts={
@@ -139,5 +157,5 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   if(d.report){full=true;const u=S.users.find(x=>x.id===d.report),all=S.records;S.records=all.filter(r=>r.date.startsWith(today().slice(0,7)));$('m').innerHTML=`<h3>تقرير شهر ${today().slice(0,7)}</h3>`+card(u);S.records=all;full=false;print()}
 });
 if(localStorage.getItem('d')==1||(localStorage.getItem('d')===null&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-d','');
-A.onAuthStateChanged(auth,u=>{if(u){tab='home';load().catch(x=>$('m').textContent=arErr(x))}else{$('nv').innerHTML='';$('m').innerHTML='<img src="icon.png" alt="حلقة النور - في طريق الله سرنا" style="display:block;width:220px;max-width:70%;margin:16px auto;border-radius:20px"><h3>تسجيل الدخول</h3>'+form('login',inp('user','اسم المستخدم')+inp('pass','الرمز','password'),'دخول')}});
+A.onAuthStateChanged(auth,u=>{document.body.classList.toggle('lg',!u);if(u){tab='home';load().catch(x=>$('m').textContent=arErr(x))}else{$('nv').innerHTML='';$('m').innerHTML='<img src="icon.png" alt="حلقة النور - في طريق الله سرنا" style="display:block;width:220px;max-width:70%;margin:16px auto;border-radius:24px"><div class="login"><h3>تسجيل الدخول</h3>'+form('login',inp('user','اسم المستخدم')+inp('pass','الرمز','password'),'دخول')+'</div>'}});
 </script></body></html>
