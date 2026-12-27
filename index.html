@@ -39,7 +39,7 @@ const students=()=>S.users.filter(u=>u.role!=='admin'&&!u.archived);
 const name=id=>esc(S.users.find(u=>u.id===id)?.name||'');
 const pts=(id,month)=>S.records.filter(r=>r.uid===id&&(!month||r.date.startsWith(month))).reduce((a,r)=>a+r.points,0);
 const badge=u=>{const l=st().levels[u.commit||0];return `<span class="b" style="background:${esc(l[1])};color:#fff">التزام ${esc(l[0])}</span>`+(u.surahs||[]).map(s=>`<span class="b">📖 ${esc(s)}</span>`).join('')};
-const log=t=>F.addDoc(F.collection(db,'log'),{t,by:me.name,uid:me.id,at:Date.now()});
+const log=t=>F.addDoc(F.collection(db,'log'),{t,by:me.name||'المسؤول',uid:me.id,at:Date.now()});
 const rankOk=()=>me.role==='admin'||st().ranking==='all'||(st().ranking==='staff'&&me.media);
 
 async function get(c,filter){const q=filter?F.query(F.collection(db,c),F.where('uid','==',me.id)):F.collection(db,c);return (await F.getDocs(q)).docs.map(d=>({id:d.id,...d.data()}))}
