@@ -16,7 +16,7 @@ nav{position:fixed;bottom:0;inset-inline:0;display:flex;overflow-x:auto;backgrou
 const V='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
 const {initializeApp}=await import(V+'app.js'),A=await import(V+'auth.js'),F=await import(V+'firestore.js');
 // ضع هنا إعدادات مشروعك من Firebase
-const cfg={apiKey:"PUT_HERE",authDomain:"PUT_HERE",projectId:"PUT_HERE",appId:"PUT_HERE"};
+const cfg={apiKey:"AIzaSyCt6UJIgXJzyqAMkOgOslfTKVw2a3vbd2U",authDomain:"halqat-alnoor.firebaseapp.com",projectId:"halqat-alnoor",storageBucket:"halqat-alnoor.firebasestorage.app",messagingSenderId:"915052578521",appId:"1:915052578521:web:f7b44e87b57629fc3460c8"};
 const app=initializeApp(cfg),auth=A.getAuth(app),db=F.getFirestore(app);
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const today=()=>new Date().toLocaleDateString('en-CA'),mail=u=>u.trim().toLowerCase()+'@halqa.local';
