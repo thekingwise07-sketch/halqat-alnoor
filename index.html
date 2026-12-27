@@ -30,7 +30,7 @@ const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,
 const today=()=>new Date().toLocaleDateString('en-CA'),mail=u=>u.trim().toLowerCase()+'@halqa.local';
 const LV=[['أخضر','#2e8b57'],['برونزي','#a9713d'],['فضي','#8d99a6'],['ذهبي','#c9971f'],['ماسي','#3aa6c9']];
 const TY={halqa:'درس الحلقة',public:'الدرس العام',activity:'نشاط'};
-let me,S={},tab='home',sel={date:today(),type:'halqa'},full=false;
+let me,S={},tab='home',sel={date:today(),type:'halqa'},full=false,step='';
 const fill=()=>document.querySelectorAll('select[name^="u_"]').forEach(x=>x.value=S.records.find(r=>r.id===`${sel.date}_${sel.type}_${x.name.slice(2)}`)?.status||'');
 document.addEventListener('change',e=>{const f=e.target.closest('form');if(f?.dataset.f==='att'&&['date','type'].includes(e.target.name)){sel[e.target.name]=e.target.value;fill()}});
 const st=()=>({halqa:10,public:5,activity:5,late:-1,absent:-3,task:5,recite:10,ranking:'staff',...S.set,levels:LV.map((l,i)=>S.set?.levels?.[i]?[S.set.levels[i].n,S.set.levels[i].c]:l)});
@@ -94,8 +94,8 @@ tasks(){const mine=S.tasks.filter(t=>is('media')||t.uid==='all'||t.uid===me.id);
 rank(){return students().sort((a,b)=>pts(b.id)-pts(a.id)).map((u,i)=>{const r=S.records.filter(x=>x.uid===u.id);return `<div class="c">${i+1}. <b>${esc(u.name)}</b> — ${pts(u.id)} نقطة<br>حضور ${r.filter(x=>x.status==='present'||x.status==='late').length} | غياب ${r.filter(x=>x.status==='absent').length} | مهام ${r.filter(x=>x.kind==='task').length} | سور ${(u.surahs||[]).length}</div>`}).join('')},
 money(){return (is('finance')?form('money',`<select name="uid">${opts()}</select><select name="type"><option value="pay">دفعة</option><option value="due">مستحق</option><option value="extra">مبلغ إضافي لعدم الالتزام</option></select>`+inp('amount','المبلغ','number')+inp('note','ملاحظة أو سبب','search')+inp('date','','date',today()),'تسجيل')+students().map(u=>money(u.id)).join(''):money(me.id))},
 admin(){const s=st();return '<h3>طالب جديد</h3>'+form('new',inp('name','الاسم')+inp('user','اسم المستخدم (إنجليزي)')+inp('pass','الرمز (6 خانات على الأقل)'),'إضافة')
-  +'<h3>الطلاب</h3>'+students().map(u=>{const p=S.priv.find(x=>x.id===u.id)||{};return form('edit',`<input type="hidden" name="id" value="${u.id}"><b>${esc(u.name)}</b><br>`+inp('name','الاسم','text',u.name)+['media','att','finance','approve'].map((k,i)=>`<label><input type="checkbox" style="width:auto" name="${k}" ${u[k]?'checked':''}> ${['إعلامي','مسؤول غياب','مالية','يعتمد التسميع'][i]}</label> `).join('')+`<select name="commit">${s.levels.map((l,j)=>`<option value="${j}" ${j===(u.commit||0)?'selected':''}>${esc(l[0])}</option>`).join('')}</select>`+inp('phone','هاتف','search',p.phone)+inp('notes','ملاحظات خاصة','search',p.notes),'حفظ')+`<button data-report="${u.id}">التقرير الشهري</button><button data-arch="${u.id}">أرشفة</button>`}).join('')
-  +'<h3>المؤرشفون</h3>'+(S.users.filter(u=>u.archived).map(u=>`<div class="c">${esc(u.name)} <button data-back="${u.id}">استرجاع</button></div>`).join('')||'<div class="c">لا يوجد طلاب مؤرشفين</div>')
+  +'<h3>الطلاب</h3>'+students().map(u=>{const p=S.priv.find(x=>x.id===u.id)||{};return form('edit',`<input type="hidden" name="id" value="${u.id}"><b>${esc(u.name)}</b><br>`+inp('name','الاسم','text',u.name)+['media','att','finance','approve'].map((k,i)=>`<label><input type="checkbox" style="width:auto" name="${k}" ${u[k]?'checked':''}> ${['إعلامي','مسؤول غياب','مالية','يعتمد التسميع'][i]}</label> `).join('')+`<select name="commit">${s.levels.map((l,j)=>`<option value="${j}" ${j===(u.commit||0)?'selected':''}>${esc(l[0])}</option>`).join('')}</select>`+inp('phone','هاتف','search',p.phone)+inp('notes','ملاحظات خاصة','search',p.notes),'حفظ')+`<button data-report="${u.id}">التقرير الشهري</button><button data-arch="${u.id}">أرشفة</button><button data-wipe="${u.id}">حذف نهائي</button>`}).join('')
+  +'<h3>المؤرشفون</h3>'+(S.users.filter(u=>u.archived).map(u=>`<div class="c">${esc(u.name)} <button data-back="${u.id}">استرجاع</button><button data-wipe="${u.id}">حذف نهائي</button></div>`).join('')||'<div class="c">لا يوجد طلاب مؤرشفين</div>')
   +'<h3>الإعدادات</h3>'+form('set',`<select name="ranking">${[['all','الترتيب للكل'],['staff','الترتيب للإعلامي'],['hidden','الترتيب محجوب']].map(([k,v])=>`<option value="${k}" ${s.ranking===k?'selected':''}>${v}</option>`).join('')}</select>`+['halqa','public','activity','late','absent','task','recite'].map((k,i)=>`<label>${['درس الحلقة','الدرس العام','النشاط','التأخر','الغياب','المهمة','التسميع'][i]}${inp(k,'','number',s[k])}</label>`).join('')+s.levels.map((l,i)=>inp('ln'+i,'اسم الوسام','text',l[0])+inp('lc'+i,'','color',l[1])).join(''),'حفظ الإعدادات')
   +'<h3>سجل التعديلات</h3>'+S.log.sort((a,b)=>b.at-a.at).slice(0,100).map(l=>`<div>${new Date(l.at).toLocaleString('ar-JO')} | ${esc(l.by)}: ${esc(l.t)}</div>`).join('')}
 };
@@ -113,7 +113,7 @@ const acts={
     await F.setDoc(F.doc(db,'records',`${d.date}_${d.type}_${id}`),{...(v==='absent'?{prev:was?old.prev||0:u.commit||old?.prev||0,seen:was&&!!old.seen}:old?.prev?{prev:old.prev,seen:!!old.seen}:{}),uid:id,date:d.date,kind:'att',status:v,label:TY[d.type]+' - '+{present:'حاضر',late:'متأخر',absent:'غائب',excused:'بعذر'}[v],points:v==='present'?+st()[d.type]:v==='late'?+st()[d.type]+ +st().late:v==='absent'?+st().absent:0});
     if(v==='absent'&&!was)await F.updateDoc(F.doc(db,'users',id),{commit:0})}},
   async money(d){await F.addDoc(F.collection(db,'finance'),{...d,amount:+d.amount})},
-  async new(d){const s=initializeApp(cfg,'n'+Date.now()),a=A.getAuth(s);const c=await A.createUserWithEmailAndPassword(a,mail(d.user),d.pass);await A.signOut(a);await F.setDoc(F.doc(db,'users',c.user.uid),{name:d.name,role:'student',commit:0,surahs:[]});await F.setDoc(F.doc(db,'private',c.user.uid),{uid:c.user.uid,user:d.user.trim().toLowerCase(),pass:d.pass})},
+  async new(d){step='إنشاء الحساب';const s=initializeApp(cfg,'n'+Date.now()),a=A.getAuth(s);const c=await A.createUserWithEmailAndPassword(a,mail(d.user),d.pass);await A.signOut(a);step='حفظ الطالب';await F.setDoc(F.doc(db,'users',c.user.uid),{name:d.name,role:'student',commit:0,surahs:[]});step='حفظ الرمز';await F.setDoc(F.doc(db,'private',c.user.uid),{uid:c.user.uid,user:d.user.trim().toLowerCase(),pass:d.pass})},
   async edit(d){await F.updateDoc(F.doc(db,'users',d.id),{name:d.name.trim(),media:!!d.media,att:!!d.att,finance:!!d.finance,approve:!!d.approve,commit:+d.commit});await F.setDoc(F.doc(db,'private',d.id),{uid:d.id,phone:d.phone,notes:d.notes},{merge:true})},
   async set(d){const o={ranking:d.ranking,levels:{}};for(const k of ['halqa','public','activity','late','absent','task','recite'])o[k]=+d[k];o.levels=Object.fromEntries(LV.map((_,i)=>[i,{n:d['ln'+i],c:d['lc'+i]}]));await F.setDoc(F.doc(db,'settings','app'),o)}
 };
@@ -122,8 +122,8 @@ const rec=(uid,r,id)=>F.setDoc(id?F.doc(db,'records',id):F.doc(F.collection(db,'
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.f,d=Object.fromEntries(new FormData(f));
   const sb=f.querySelector('button.p');sb.disabled=true;
   try{if(k==='login')return void await A.signInWithEmailAndPassword(auth,mail(d.user),d.pass);
-    await acts[k](d);if(k!=='login')await log({notice:'نشر تبليغ',task:'إضافة مهمة',points:'منح نقاط',recite:'اعتماد تسميع',att:'تسجيل حضور '+d.date,money:'تسجيل مالي',new:'إضافة طالب '+d.name,edit:'تعديل طالب',set:'تعديل الإعدادات'}[k]);await load();alert('تم الحفظ')}
-  catch(x){alert('ما زبطت العملية: '+arErr(x))}finally{sb.disabled=false}});
+    step='تنفيذ العملية';await acts[k](d);step='سجل التعديلات';if(k!=='login')await log({notice:'نشر تبليغ',task:'إضافة مهمة',points:'منح نقاط',recite:'اعتماد تسميع',att:'تسجيل حضور '+d.date,money:'تسجيل مالي',new:'إضافة طالب '+d.name,edit:'تعديل طالب',set:'تعديل الإعدادات'}[k]);step='تحديث الصفحة';await load();alert('تم الحفظ')}
+  catch(x){alert('ما زبطت العملية: '+arErr(x)+'\nالخطوة: '+step+'\n'+(x.message||''))}finally{sb.disabled=false}});
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.tab){tab=d.tab;draw()}
   if(b.id==='dk'){const r=document.documentElement;r.toggleAttribute('data-d');localStorage.setItem('d',r.hasAttribute('data-d')?1:0)}
@@ -133,6 +133,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   if(d.back){await F.updateDoc(F.doc(db,'users',d.back),{archived:false});await log('استرجاع طالب');await load()}
   if(d.undo||d.seen){const r=S.records.find(x=>x.id===(d.undo||d.seen));if(d.undo){await F.updateDoc(F.doc(db,'users',r.uid),{commit:r.prev});await log('تراجع عن رجوع الوسام')}await F.updateDoc(F.doc(db,'records',r.id),{seen:true});await load()}
   if(b.id==='allp'){document.querySelectorAll('select[name^="u_"]').forEach(x=>x.value='present')}
+  if(d.wipe&&confirm('حذف الطالب '+S.users.find(x=>x.id===d.wipe).name+' وكل سجلاته نهائيًا؟ ما في تراجع.')){
+    for(const c of ['records','finance','tasks'])for(const x of S[c].filter(x=>x.uid===d.wipe))await F.deleteDoc(F.doc(db,c,x.id));
+    await F.deleteDoc(F.doc(db,'private',d.wipe));await F.deleteDoc(F.doc(db,'users',d.wipe));await log('حذف طالب نهائيًا');await load()}
   if(d.report){full=true;const u=S.users.find(x=>x.id===d.report),all=S.records;S.records=all.filter(r=>r.date.startsWith(today().slice(0,7)));$('m').innerHTML=`<h3>تقرير شهر ${today().slice(0,7)}</h3>`+card(u);S.records=all;full=false;print()}
 });
 if(localStorage.getItem('d')==1||(localStorage.getItem('d')===null&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-d','');
