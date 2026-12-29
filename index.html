@@ -29,6 +29,20 @@ nav .on{color:var(--t);font-weight:800;background:#c99a3b26}
 body.lg{min-height:100vh;background:#0f2a4a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' fill='none' stroke='%23c99a3b' stroke-opacity='.18'%3E%3Cpath d='M15 15h30v30H15zM30 9l21 21-21 21L9 30z'/%3E%3C/svg%3E")}
 .lg header{display:none}.lg main{max-width:390px;padding-top:6vh;animation:up .6s}@media(prefers-reduced-motion:reduce){.lg main{animation:none}}
 .lg img{box-shadow:0 0 0 3px #c99a3b,0 12px 40px #0008}.login{background:var(--c);border-radius:26px;padding:6px 18px 18px;border-top:4px solid var(--g);text-align:center}.login .c{border:0;padding:0}.login h3:before{content:"";flex:1;height:1px;background:var(--g);opacity:.4}
+/* لمسات احترافية */
+:root{--sh:0 1px 2px #0f2a4a0d,0 10px 26px -12px #0f2a4a40}
+header{background:linear-gradient(155deg,#1d477a,#0b2038);padding:18px 18px 20px;border-bottom:0;border-radius:0 0 26px 26px;box-shadow:0 8px 22px -8px #0b203873}
+header:after{content:"";position:absolute;inset-inline:30%;bottom:0;height:3px;border-radius:9px;background:var(--g)}
+.c,.st div{box-shadow:var(--sh);border-radius:16px}
+.c{padding:16px;margin-bottom:12px}
+h3{font-size:15px;margin:24px 4px 10px;gap:8px}h3:before{content:"";width:4px;height:18px;border-radius:9px;background:var(--g)}h3:after{display:none}
+.login h3:before{width:auto;height:1px}.login h3:after{display:block}
+input,select{padding:12px;margin-bottom:10px}
+.p{padding:12.5px;background:linear-gradient(155deg,#1d477a,#0f2a4a);border:0;box-shadow:var(--sh)}
+.st{grid-template-columns:1fr 1fr;gap:10px}.st div{padding:14px;font-size:13px}.st b{font-size:28px}
+details.c>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px}details.c>summary:after{content:"⌄";color:var(--g);font-size:20px;margin-inline-start:auto}details.c[open]>summary:after{content:"⌃"}
+nav:not(:empty){inset-inline:8px;bottom:8px;border:1px solid var(--l);border-radius:20px;box-shadow:0 10px 30px -8px #0f2a4a55;padding:6px}
+nav button{border-radius:14px;min-width:58px}nav .on{background:#0f2a4a;color:#fff}nav .on svg{stroke:#e4c077}
 @media print{header,nav,button{display:none}}
 </style></head><body><div id="sp" aria-hidden="true"><div></div></div>
 <style>
