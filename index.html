@@ -57,6 +57,7 @@ aside img{width:90px;border-radius:22px;border:2px solid var(--g)}aside b{displa
 .chips em{font-style:normal;font-size:12px;border-radius:99px;padding:1px 9px;margin-left:4px;display:inline-block}.g{background:#2e8b5728}.y{background:#e6a81730}.r{background:#c0392b28}.bar{height:8px;border-radius:9px;background:var(--l);overflow:hidden}.bar u{display:block;height:100%;background:linear-gradient(90deg,#e4c077,#c99a3b)}
 .chk{font-size:13px;padding:4px 10px}.chk.on{background:#2e8b57;color:#fff}
 .ed main *{outline:1px dashed #c99a3b55}.float{position:fixed;bottom:16px;inset-inline:20px;width:auto;z-index:4}
+.spin{width:54px;height:54px;margin:28vh auto 12px;border-radius:50%;border:5px solid #c99a3b44;border-top-color:#c99a3b;animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 html,body{overscroll-behavior-y:contain}main{padding-bottom:110px}.pick{display:block;padding:8px}.float{bottom:96px}
 #bar:not(:empty){position:fixed;bottom:10px;inset-inline:12px;max-width:520px;margin:auto;z-index:4;display:flex;align-items:center;gap:6px;background:var(--c);border:1px solid #c99a3b88;border-radius:26px;padding:7px;box-shadow:0 14px 30px -10px #0f2a4a80}
 #bar button{flex:1;margin:0;border:0;background:none;border-radius:20px;padding:6px;transition:flex .3s,background .3s}#bar i{display:block;font-style:normal;font-size:21px;transition:font-size .3s}#bar span{display:block;font-size:12px;color:var(--m)}
@@ -80,7 +81,10 @@ html,body{overscroll-behavior-y:contain}main{padding-bottom:110px}.pick{display:
 <script>document.getElementById('sp').onclick=e=>e.currentTarget.remove()</script>
 <header><b style="display:flex;align-items:center;gap:8px"><img src="icon.png" alt="" width="40" height="40" style="border-radius:10px">حلقة النور</b><button id="menu" aria-label="القائمة">☰</button></header><main id="m"></main><div id="nv"></div>
 <script>
-fetch(location.href.split('#')[0],{method:'HEAD',cache:'no-store'}).then(r=>{const m=r.headers.get('last-modified');if(m&&Date.parse(m)-Date.parse(document.lastModified)>2000&&sessionStorage.up!==m){sessionStorage.up=m;location.reload()}}).catch(()=>{});
+async function upd(){try{const u=location.href.split('#')[0],m=(await fetch(u,{method:'HEAD',cache:'no-store'})).headers.get('last-modified');
+  if(m&&Date.parse(m)-Date.parse(document.lastModified)>2000&&sessionStorage.up!==m){await(await fetch(u,{cache:'reload'})).text();sessionStorage.up=m;location.reload()}}catch{}}
+upd();addEventListener('visibilitychange',()=>{if(!document.hidden)upd()});addEventListener('pageshow',e=>{if(e.persisted)upd()});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 function arErr(x){const c=String(x&&(x.name==='NotAllowedError'?x.name:x.code||x.message)||x);
 const L=[['invalid-credential|wrong-password|user-not-found','اسم المستخدم أو الرمز غلط.'],['email-already-in-use','اسم المستخدم مستعمل، اختار غيره.'],['weak-password','الرمز قصير، لازم 6 خانات على الأقل.'],['invalid-email','اسم المستخدم لازم يكون بالإنجليزي وبدون فراغات.'],['too-many-requests','محاولات كثيرة، استنى شوي وجرّب.'],['network|unavailable|offline|dynamically imported','في مشكلة بالإنترنت، تأكد من الاتصال وحدّث الصفحة.'],['permission-denied|insufficient permissions','ما عندك صلاحية. إذا إنت المسؤول تأكد من نشر Rules ومن حسابك بـ users.'],['NotAllowedError|not allowed|timed out','ما تمت البصمة، جرّب مرة ثانية أو ادخل بكلمة السر.'],['api-key','إعدادات Firebase بالملف غلط.'],['resource-exhausted|quota','خلص الحد المجاني لليوم، جرّب بكرا.']];
 const f=L.find(e=>new RegExp(e[0],'i').test(c));return (f?f[1]:'صار خطأ غير متوقع، صوّر الرسالة وابعتها.')+'\n(رمز الخطأ: '+c+')'}
@@ -116,14 +120,12 @@ const rankOk=()=>me.role==='admin'||st().ranking==='all'||(st().ranking==='staff
 
 async function get(c,filter){const q=filter?F.query(F.collection(db,c),F.where('uid','==',me.id)):F.collection(db,c);return (await F.getDocs(q)).docs.map(d=>({id:d.id,...d.data()}))}
 async function load(){
-  S.users=await get('users');me=S.users.find(u=>u.id===auth.currentUser.uid);
+  if(!$('m').children.length||$('m').querySelector('.login'))$('m').innerHTML='<div class="spin"></div><p style="text-align:center">جاري التحميل…</p>';
+  const [users,set]=await Promise.all([get('users'),F.getDoc(F.doc(db,'settings','app'))]);
+  S.users=users;me=S.users.find(u=>u.id===auth.currentUser.uid);
   if(!me||me.archived){alert(me?'هذا الحساب مؤرشف.':'الحساب غير مربوط ببيانات، راجع المسؤول.');return A.signOut(auth)}
-  S.set=(await F.getDoc(F.doc(db,'settings','app'))).data();
-  S.records=await get('records',!(is('media')||is('att')||st().ranking==='all'));
-  S.finance=await get('finance',!is('finance'));
-  S.tasks=await get('tasks');S.notices=await get('notices');
-  S.log=me.role==='admin'?await get('log'):[];
-  S.priv=me.role==='admin'?await get('private'):[];
+  S.set=set.data();const adm=me.role==='admin';
+  [S.records,S.finance,S.tasks,S.notices,S.log,S.priv]=await Promise.all([get('records',!(is('media')||is('att')||st().ranking==='all')),get('finance',!is('finance')),get('tasks'),get('notices'),adm?get('log'):[],adm?get('private'):[]]);
   draw();
 }
 const opts=()=>students().map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('');
