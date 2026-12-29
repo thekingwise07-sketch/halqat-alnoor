@@ -108,7 +108,7 @@ const fill=()=>{document.querySelectorAll('input[name^="u_"]').forEach(x=>x.valu
 document.addEventListener('change',e=>{const f=e.target.closest('form');if(f?.dataset.f==='att'&&['date','type'].includes(e.target.name)){sel[e.target.name]=e.target.value;fill()}});
 const st=()=>({halqa:10,public:5,activity:5,late:-1,absent:-3,task:5,recite:10,ranking:'staff',...S.set,levels:LV.map((l,i)=>S.set?.levels?.[i]?[S.set.levels[i].n,S.set.levels[i].c]:l)});
 const is=r=>me.role==='admin'||me[r];
-const students=()=>S.users.filter(u=>u.role!=='admin'&&!u.archived);
+const students=()=>S.users.filter(u=>u.role!=='admin'&&!u.archived&&!u.paused);
 const name=id=>esc(S.users.find(u=>u.id===id)?.name||'');
 const contests=()=>S.set?.contests||[];
 const act=()=>[...contests()].reverse().find(c=>!c.off&&c.from<=today()&&today()<=c.to);
@@ -124,6 +124,7 @@ async function load(){
   const [users,set]=await Promise.all([get('users'),F.getDoc(F.doc(db,'settings','app'))]);
   S.users=users;me=S.users.find(u=>u.id===auth.currentUser.uid);
   if(!me||me.archived){alert(me?'هذا الحساب مؤرشف.':'الحساب غير مربوط ببيانات، راجع المسؤول.');return A.signOut(auth)}
+  if(me.paused&&me.role!=='admin'){alert('حسابك موقوف مؤقتًا، راجع المسؤول.');return A.signOut(auth)}
   S.set=set.data();const adm=me.role==='admin';
   [S.records,S.finance,S.tasks,S.notices,S.log,S.priv]=await Promise.all([get('records',!(is('media')||is('att')||st().ranking==='all')),get('finance',!is('finance')),get('tasks'),get('notices'),adm?get('log'):[],adm?get('private'):[]]);
   draw();
@@ -195,7 +196,8 @@ rank(){const c=act(),adm=me.role==='admin';
    +'<h3>سجل المسابقات</h3>'+(contests().map(k=>`<details class="c"><summary>${esc(k.name)} (${esc(k.from)} ← ${esc(k.to)})</summary>${table(k)}</details>`).reverse().join('')||'<div class="c">لسا ما في مسابقات</div>'):'')},
 money(){return (is('finance')?form('money',`<select name="uid">${opts()}</select><select name="type"><option value="pay">دفعة</option><option value="due">مستحق</option><option value="extra">مبلغ إضافي لعدم الالتزام</option></select>`+inp('amount','المبلغ','number')+inp('note','ملاحظة أو سبب','search')+inp('date','','date',today()),'تسجيل')+students().map(u=>money(u.id)).join(''):money(me.id))},
 admin(){const s=st();return '<h3>طالب جديد</h3>'+form('new',inp('name','الاسم')+inp('user','اسم المستخدم (إنجليزي)')+inp('pass','الرمز (6 خانات على الأقل)'),'إضافة')
-  +'<h3>الطلاب</h3>'+students().map(u=>{const p=S.priv.find(x=>x.id===u.id)||{};return `<details class="c"><summary>${esc(u.name)} ${star(u.id)}</summary><div class="info">اسم المستخدم: <bdi>${esc(p.user||'غير محفوظ')}</bdi><br>الرمز: <bdi>${esc(p.pass||'غير محفوظ')}</bdi><br>${badge(u)}</div>`+form('note',`<input type="hidden" name="id" value="${u.id}">`+inp('text','ملاحظة جديدة على الطالب'),'إضافة ملاحظة')+(p.log||[]).slice().reverse().map(x=>`<div class="info">${esc(x.date)}: ${esc(x.text)}</div>`).join('')+form('edit',`<input type="hidden" name="id" value="${u.id}">`+inp('name','الاسم','text',u.name)+['media','att','finance','approve'].map((k,i)=>`<label><input type="checkbox" style="width:auto" name="${k}" ${u[k]?'checked':''}> ${['إعلامي','مسؤول غياب','مالية','يعتمد التسميع'][i]}</label> `).join('')+`<select name="commit">${s.levels.map((l,j)=>`<option value="${j}" ${j===(u.commit||0)?'selected':''}>${esc(l[0])}</option>`).join('')}</select>`+inp('phone','هاتف','search',p.phone)+inp('notes','ملاحظات خاصة','search',p.notes),'حفظ')+`<button data-report="${u.id}">التقرير الشهري</button><button data-arch="${u.id}">أرشفة</button><button data-wipe="${u.id}">حذف نهائي</button></details>`}).join('')
+  +'<h3>الطلاب</h3>'+students().map(u=>{const p=S.priv.find(x=>x.id===u.id)||{};return `<details class="c"><summary>${esc(u.name)} ${star(u.id)}</summary><div class="info">اسم المستخدم: <bdi>${esc(p.user||'غير محفوظ')}</bdi><br>الرمز: <bdi>${esc(p.pass||'غير محفوظ')}</bdi><br>${badge(u)}</div>`+form('note',`<input type="hidden" name="id" value="${u.id}">`+inp('text','ملاحظة جديدة على الطالب'),'إضافة ملاحظة')+(p.log||[]).slice().reverse().map(x=>`<div class="info">${esc(x.date)}: ${esc(x.text)}</div>`).join('')+form('edit',`<input type="hidden" name="id" value="${u.id}">`+inp('name','الاسم','text',u.name)+['media','att','finance','approve'].map((k,i)=>`<label><input type="checkbox" style="width:auto" name="${k}" ${u[k]?'checked':''}> ${['إعلامي','مسؤول غياب','مالية','يعتمد التسميع'][i]}</label> `).join('')+`<select name="commit">${s.levels.map((l,j)=>`<option value="${j}" ${j===(u.commit||0)?'selected':''}>${esc(l[0])}</option>`).join('')}</select>`+inp('phone','هاتف','search',p.phone)+inp('notes','ملاحظات خاصة','search',p.notes),'حفظ')+`<button data-report="${u.id}">التقرير الشهري</button><button data-pause="${u.id}">إيقاف مؤقت</button><button data-arch="${u.id}">أرشفة</button><button data-wipe="${u.id}">حذف نهائي</button></details>`}).join('')
+  +'<h3>الموقوفون مؤقتًا</h3>'+(S.users.filter(u=>u.paused&&!u.archived).map(u=>`<div class="c">${esc(u.name)} <button data-resume="${u.id}">تفعيل</button></div>`).join('')||'<div class="c">لا يوجد طلاب موقوفين</div>')
   +'<h3>المؤرشفون</h3>'+(S.users.filter(u=>u.archived).map(u=>`<div class="c">${esc(u.name)} <button data-back="${u.id}">استرجاع</button><button data-wipe="${u.id}">حذف نهائي</button></div>`).join('')||'<div class="c">لا يوجد طلاب مؤرشفين</div>')
   +'<h3>المزيد</h3><details class="c"><summary>الإعدادات</summary>'+form('set',`<select name="ranking">${[['all','الترتيب للكل'],['staff','الترتيب للإعلامي'],['hidden','الترتيب محجوب']].map(([k,v])=>`<option value="${k}" ${s.ranking===k?'selected':''}>${v}</option>`).join('')}</select>`+['halqa','public','activity','late','absent','task','recite'].map((k,i)=>`<label>${['درس الحلقة','الدرس العام','النشاط','التأخر','الغياب','المهمة','التسميع'][i]}${inp(k,'','number',s[k])}</label>`).join('')+s.levels.map((l,i)=>inp('ln'+i,'اسم الوسام','text',l[0])+inp('lc'+i,'','color',l[1])).join(''),'حفظ الإعدادات')
   +'</details><details class="c"><summary>سجل التعديلات</summary>'+S.log.sort((a,b)=>b.at-a.at).slice(0,100).map(l=>`<div>${new Date(l.at).toLocaleString('ar-JO')} | ${esc(l.by)}: ${esc(l.t)}</div>`).join('')+'</details>'}
@@ -221,7 +223,7 @@ const acts={
   async note(d){await F.setDoc(F.doc(db,'private',d.id),{uid:d.id,log:F.arrayUnion({date:today(),at:Date.now(),text:d.text})},{merge:true})},
   async contest(d){if(d.to<d.from)throw new Error('تاريخ النهاية قبل البداية');await F.setDoc(F.doc(db,'settings','app'),{contests:[...contests(),{name:d.name,from:d.from,to:d.to}]},{merge:true})},
   async notice(d){await F.addDoc(F.collection(db,'notices'),{text:d.text,at:Date.now()})},
-  async task(d){const ids=Object.keys(d).filter(k=>k.startsWith('s_')).map(k=>k.slice(2));if(!ids.length)throw new Error('اختار طالب واحد على الأقل');const all=ids.length===students().length;await F.addDoc(F.collection(db,'tasks'),{title:d.title,kind:d.kind,uid:all?'all':'',uids:all?[]:ids})},
+  async task(d){const ids=Object.keys(d).filter(k=>k.startsWith('s_')).map(k=>k.slice(2));if(!ids.length)throw new Error('اختار طالب واحد على الأقل');const all=ids.length===students().length&&!S.users.some(u=>u.paused);await F.addDoc(F.collection(db,'tasks'),{title:d.title,kind:d.kind,uid:all?'all':'',uids:all?[]:ids})},
   async points(d){await rec(d.uid,{label:d.label,points:+d.points||0,kind:'task'})},
   async recite(d){await rec(d.uid,{label:'تسميع '+d.surah,points:+st().recite,kind:'recite'},`${d.uid}_${d.surah.trim().replaceAll('/','-')}`);await F.updateDoc(F.doc(db,'users',d.uid),{surahs:F.arrayUnion(d.surah.trim())})},
   async att(d){for(const [k,v] of Object.entries(d)){if(!k.startsWith('u_')||!v)continue;const id=k.slice(2),old=S.records.find(r=>r.id===`${d.date}_${d.type}_${id}`),was=old?.status==='absent',u=S.users.find(x=>x.id===id);
@@ -267,6 +269,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   if(b.id==='menu')document.body.classList.toggle('dr');
   if(b.id==='ov'||d.tab)document.body.classList.remove('dr');
   if(b.id==='edt'){editing=!editing;document.body.classList.toggle('ed',editing);draw()}
+  if(d.pause&&confirm('إيقاف الطالب مؤقتًا؟')){await F.updateDoc(F.doc(db,'users',d.pause),{paused:true});await log('إيقاف مؤقت: '+S.users.find(x=>x.id===d.pause).name);await load()}
+  if(d.resume){await F.updateDoc(F.doc(db,'users',d.resume),{paused:false});await log('تفعيل: '+S.users.find(x=>x.id===d.resume).name);await load()}
   if(d.report){full=true;const u=S.users.find(x=>x.id===d.report),all=S.records;S.records=all.filter(r=>r.date.startsWith(today().slice(0,7)));$('m').innerHTML=`<h3>تقرير شهر ${today().slice(0,7)}</h3>`+card(u);S.records=all;full=false;print()}
 });
 if(localStorage.getItem('d')==1||(localStorage.getItem('d')===null&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-d','');
