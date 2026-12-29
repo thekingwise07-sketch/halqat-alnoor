@@ -44,12 +44,17 @@ details.c>summary{list-style:none;display:flex;justify-content:space-between;ali
 nav:not(:empty){inset-inline:8px;bottom:8px;border:1px solid var(--l);border-radius:20px;box-shadow:0 10px 30px -8px #0f2a4a55;padding:6px}
 nav button{border-radius:14px;min-width:58px}nav .on{background:#0f2a4a;color:#fff}nav .on svg{stroke:#e4c077}
 @media print{header,nav,button{display:none}}
-</style></head><body><div id="sp" aria-hidden="true"><div><i style="clip-path:polygon(0.00% 0.00%,100.00% 0.00%,100.00% 59.01%,86.52% 59.01%,86.52% 34.29%,13.56% 34.29%,13.56% 59.01%,0.00% 59.01%);--m:0,-60px;animation-delay:0s"></i><i style="clip-path:polygon(13.56% 34.29%,86.52% 34.29%,86.52% 59.01%,70.97% 59.01%,70.97% 55.42%,29.11% 55.42%,29.11% 59.01%,13.56% 59.01%);--m:0,0;animation-delay:0.5s"></i><i style="clip-path:polygon(29.11% 55.42%,70.97% 55.42%,70.97% 69.22%,29.11% 69.22%);--m:0,50px;animation-delay:1.0s"></i><i style="clip-path:polygon(0.00% 59.01%,29.11% 59.01%,29.11% 69.22%,0.00% 69.22%);--m:-80px,0;animation-delay:1.4s"></i><i style="clip-path:polygon(70.97% 59.01%,100.00% 59.01%,100.00% 69.22%,70.97% 69.22%);--m:80px,0;animation-delay:1.4s"></i><i style="clip-path:polygon(0.00% 69.22%,100.00% 69.22%,100.00% 84.13%,0.00% 84.13%);--m:0,60px;animation-delay:1.8s"></i><i style="clip-path:polygon(0.00% 84.13%,100.00% 84.13%,100.00% 100.00%,0.00% 100.00%);--m:0,40px;animation-delay:2.2s"></i></div></div>
+</style></head><body><div id="sp" aria-hidden="true"><div><b style="animation:ap 1.3s ease-in-out 0s both"><i style="clip-path:polygon(0.00% 0.00%,100.00% 0.00%,100.00% 59.01%,86.52% 59.01%,86.52% 34.29%,13.56% 34.29%,13.56% 59.01%,0.00% 59.01%)"></i></b><b style="animation:rtl 1.2s ease-in-out 1.0s both"><i style="clip-path:polygon(13.56% 34.29%,86.52% 34.29%,86.52% 59.01%,70.97% 59.01%,70.97% 55.42%,29.11% 55.42%,29.11% 59.01%,13.56% 59.01%)"></i></b><b style="animation:mid .7s ease-in-out 1.9s both"><i style="clip-path:polygon(29.11% 55.42%,70.97% 55.42%,70.97% 69.22%,29.11% 69.22%)"></i></b><b style="animation:left .7s ease-in-out 2.3s both"><i style="clip-path:polygon(0.00% 59.01%,29.11% 59.01%,29.11% 69.22%,0.00% 69.22%)"></i></b><b style="animation:right .7s ease-in-out 2.3s both"><i style="clip-path:polygon(70.97% 59.01%,100.00% 59.01%,100.00% 69.22%,70.97% 69.22%)"></i></b><b style="animation:mid .8s ease-in-out 2.7s both"><i style="clip-path:polygon(0.00% 69.22%,100.00% 69.22%,100.00% 84.13%,0.00% 84.13%)"></i></b><b style="animation:mid .6s ease-in-out 3.2s both"><i style="clip-path:polygon(0.00% 84.13%,100.00% 84.13%,100.00% 100.00%,0.00% 100.00%)"></i></b></div></div>
 <style>
-#sp{position:fixed;inset:0;z-index:9;background:#f8efe1;display:grid;place-items:center;animation:spOut .6s 3.6s forwards}
+#sp{position:fixed;inset:0;z-index:9;background:#f8efe1;display:grid;place-items:center;animation:spOut .6s 4.6s forwards}
 #sp div{direction:ltr;position:relative;width:min(92vw,400px);aspect-ratio:1}
-#sp i{position:absolute;inset:0;background:url(icon.png) 0 0/100% 100%;animation:spIn .9s cubic-bezier(.2,.8,.2,1) both}
-@keyframes spIn{from{opacity:0;translate:var(--x,0) 0;transform:translate(var(--m));scale:.96}}
+#sp b,#sp i{position:absolute;inset:0}
+#sp i{background:url(icon.png) 0 0/100% 100%}
+@keyframes ap{from{clip-path:circle(0 at 50% 0)}to{clip-path:circle(150% at 50% 0)}}
+@keyframes rtl{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0)}}
+@keyframes mid{from{clip-path:inset(0 50%);opacity:0}to{clip-path:inset(0);opacity:1}}
+@keyframes left{from{clip-path:inset(0 0 0 30%);opacity:0}to{clip-path:inset(0);opacity:1}}
+@keyframes right{from{clip-path:inset(0 30% 0 0);opacity:0}to{clip-path:inset(0);opacity:1}}
 @keyframes spOut{to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){#sp{display:none}}
 </style>
